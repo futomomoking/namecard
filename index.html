@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>声のガチャカード</title>
+<meta name="claude:search" content="俳優・ナレーター・MCのカードから開くWebページ。ボイスおみくじ、今日の一言、気分別ボイス、出演情報が遊べる。劇場の幕と舞台照明をイメージした暗い紫のデザイン。声のガチャ、おみくじアプリに近い。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --curtain:#2E0F2B; --curtain-2:#4A1744; --spot:#FFD166; --paper:#FBF4E6; --ink:#1D1A2F; --mint:#7FD6C2; --text:#F6EEF4; --muted:#C9B5C6;
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--curtain);color:var(--text);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.7;
+  background-image:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(255,209,102,.28),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 22px,transparent 22px 44px)}
+.wrap{max-width:480px;margin:0 auto;padding:28px 20px 56px}
+h1{font-family:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400;font-size:2.1rem;line-height:1.35;margin:0 0 6px;letter-spacing:.04em}
+.sub{margin:0;color:var(--muted);font-size:.95rem}
+.name{margin:18px 0 0;font-size:.9rem;color:var(--spot)}
+nav{display:flex;gap:6px;margin:26px 0 18px;padding:5px;background:rgba(0,0,0,.28);border-radius:14px}
+nav button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;padding:10px 2px;border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--spot);color:var(--ink);font-weight:700}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+section[hidden]{display:none}
+.stage{text-align:center}
+.wave{display:flex;align-items:center;justify-content:center;gap:5px;height:64px;margin:6px 0 16px}
+.wave i{display:block;width:6px;height:14px;border-radius:3px;background:var(--spot);transition:height .2s}
+.wave.on i{animation:bar .7s ease-in-out infinite alternate}
+.wave.on i:nth-child(2n){animation-delay:.15s}.wave.on i:nth-child(3n){animation-delay:.3s}.wave.on i:nth-child(5n){animation-delay:.45s}
+@keyframes bar{from{height:10px}to{height:58px}}
+.go{display:inline-block;border:0;background:var(--spot);color:var(--ink);font:inherit;font-weight:700;font-size:1.15rem;padding:16px 38px;border-radius:999px;cursor:pointer;box-shadow:0 6px 0 #B98A1E}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #B98A1E}
+.go:disabled{opacity:.4;cursor:default;box-shadow:none;transform:none}
+.slip{margin:26px auto 0;width:210px;background:var(--paper);color:var(--ink);padding:22px 16px 20px;border-radius:4px;text-align:center;
+  box-shadow:0 14px 30px rgba(0,0,0,.45);clip-path:polygon(0 0,100% 0,100% 100%,50% 96%,0 100%)}
+.slip.drop{animation:drop .6s cubic-bezier(.2,1.3,.4,1)}
+@keyframes drop{from{transform:translateY(-40px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.slip .rank{font-family:"Zen Antique",serif;font-size:3rem;line-height:1.1;writing-mode:vertical-rl;margin:0 auto;display:block;color:#B3261E}
+.slip p{margin:10px 0 0;font-size:.95rem;line-height:1.6;text-align:left}
+.slip .hint{display:block;margin-top:6px;font-size:.75rem;color:#6a6076}
+.empty{color:var(--muted);margin-top:22px}
+.row{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.sub-btn{border:2px solid var(--mint);background:transparent;color:var(--mint);font:inherit;padding:9px 18px;border-radius:999px;cursor:pointer;font-size:.9rem}
+.count{margin-top:18px;font-size:.85rem;color:var(--muted)}
+.chips{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.chips button{border:2px solid rgba(255,209,102,.6);background:rgba(0,0,0,.22);color:var(--text);font:inherit;padding:14px 16px;border-radius:12px;text-align:left;cursor:pointer;font-size:1rem}
+.chips button small{display:block;color:var(--muted);font-size:.8rem}
+.line{margin:22px 0 0;font-family:"Zen Antique",serif;font-size:1.35rem;line-height:1.7;text-align:center;min-height:4em}
+.date{color:var(--muted);text-align:center;font-size:.9rem;margin:0}
+.show{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.show b{display:block;font-size:1.05rem}.show span{color:var(--muted);font-size:.88rem}
+.show a{color:var(--mint);font-size:.88rem}
+.note{margin-top:34px;font-size:.78rem;color:var(--muted);text-align:center}
+details{border-bottom:1px solid rgba(255,255,255,.15);padding:4px 0}
+summary{cursor:pointer;font-weight:700;padding:14px 4px;font-size:1.05rem}
+summary:focus-visible{outline:3px solid var(--mint)}
+.hint2{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+.breath{display:flex;justify-content:center;align-items:center;height:190px}
+.orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--spot),#B98A1E);transform:scale(.5);transition-property:transform;transition-timing-function:ease-in-out}
+.sm{font-size:1.05rem;min-height:2em;margin:6px 0 14px;text-align:center}
+.kana{display:block;width:100%;border:2px solid rgba(255,209,102,.5);background:rgba(0,0,0,.22);color:var(--text);font:inherit;font-size:1.3rem;letter-spacing:.35em;padding:10px;border-radius:12px;margin-bottom:8px;cursor:pointer;text-align:center}
+.kana small{display:block;font-size:.75rem;letter-spacing:0;opacity:.8}
+.kana.done{background:var(--spot);color:var(--ink);border-color:var(--spot)}
+.card{background:rgba(0,0,0,.25);border-radius:12px;padding:14px;margin-bottom:12px}
+.card b{display:block;margin-bottom:4px}.card p{margin:0 0 10px;font-size:1.05rem}
+.card audio{display:block;width:100%;margin-top:10px}
+.cond{color:var(--mint);font-size:.95rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.wave.on i,.slip.drop{animation:none}.wave.on i{height:34px}.orb{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>声のガチャ</h1>
+  <p class="sub">押すと、今日のあなたに一言届きます。</p>
+  <p class="name" id="who"></p>
+
+  <nav role="tablist" aria-label="メニュー">
+    <button role="tab" aria-selected="true" data-t="omikuji">おみくじ</button>
+    <button role="tab" aria-selected="false" data-t="train">役者の稽古</button>
+    <button role="tab" aria-selected="false" data-t="shows">出演情報</button>
+  </nav>
+
+  <div class="stage">
+    <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <section id="omikuji">
+    <div class="stage">
+      <button class="go" id="draw">声でひく</button>
+      <div id="slipBox"><p class="empty">ボタンを押すと、運勢が声で届きます。</p></div>
+      <div class="row" id="again" hidden>
+        <button class="sub-btn" id="replay">もう一度聴く</button>
+        <button class="sub-btn" id="share">結果をシェア</button>
+        <button class="sub-btn" id="saveImg">画像を保存</button>
+      </div>
+      <p class="count" id="left"></p>
+      <p class="count" id="count"></p>
+      <div class="card" id="complete" style="text-align:center" hidden></div>
+    </div>
+  </section>
+
+  <section id="train" hidden>
+    <p class="sub" style="margin-bottom:12px">役者が毎日やっている稽古です。声を出して、やってみてください。</p>
+    <details open><summary>腹式呼吸(3回)</summary>
+      <div class="breath"><div class="orb" id="orb"></div></div>
+      <p class="sm" id="bText">4秒吸って、8秒吐きます。</p>
+      <div class="stage"><button class="go" id="bStart">はじめる</button></div>
+    </details>
+    <details><summary>母音の稽古(五十音)</summary>
+      <p class="hint2">口を大きく動かして、1行ずつ、はっきりと。読んだ行はタップ。</p>
+      <div id="kana"></div><p class="count" id="kanaDone"></p>
+    </details>
+    <details><summary>シチュエーションガチャ</summary><p class="hint2">早口言葉とシチュエーションが出ます。声に出してやってみて、できたらシェア。体を動かすお題は無理のない範囲で。</p><div class="stage"><button class="go" id="gGo">ガチャを回す</button></div><div id="gOut" style="margin-top:18px"></div></details>
+    <details><summary>今日の長台詞</summary><p class="hint2">息継ぎの場所を決めて、ひと息ずつ。日付ごとに変わります。</p><div id="longs"></div></details>
+  </section>
+
+  <section id="shows" hidden>
+    <div id="showList"></div>
+  </section>
+
+  <p class="note" id="note"></p>
+</main>
+
+<script>
+/* ====== ここを書き換えるだけで中身を更新できます ====== */
+const CONFIG = {
+  name: "あなたの名前",
+  title: "俳優・ナレーター・MC",
+  api: "",                 // 先着受付(Apps Script)のURL。空ならデモ表示
+  allowTest: true,         // true の間は、URL末尾に #test を付けると全運勢コンプ状態で試せる(印刷前に false)
+  hashtags: [],            // 例: ["声のおみくじ"] あとで決める
+  claimNote: "この画面をスクリーンショットして、DMで送ってください。",
+  slots: [                 // 先着の特典。公演が決まったら、1番目をチケットに書き換える
+    {label:"シークレットボイス A", text:"全部の運勢、集めてくれてありがとう。あなたが、第1号です。", audio:""},
+    {label:"シークレットボイス B", text:"第2号、おめでとうございます。粘り勝ちですね。", audio:""},
+    {label:"シークレットボイス C", text:"第3号です。三度目の正直、というやつですね。", audio:""},
+    {label:"シークレットボイス D", text:"第4号。ここまで来たあなたは、もう立派な常連さんです。", audio:""},
+    {label:"シークレットボイス E", text:"第5号、ぎりぎりの滑り込みです。この声は、これで最後です。", audio:""}
+  ],
+  shareUrl: "",            // 公開後のURLを入れる(空なら現在のURL)
+  shows: [
+    {title:"○○公演「タイトル」", date:"2027年1月○日〜○日", place:"○○劇場", url:""},
+    {title:"○○イベント MC", date:"2027年2月○日", place:"○○ホール", url:""}
+  ]
+};
+/* 録音した音声ファイルがあれば audio に相対パスやURLを入れます。空欄なら端末の読み上げで代用します。 */
+/* w は出やすさ(大きいほど出やすい)。種類を増やすときは {rank, w, items} を足すだけ。 */
+const OMIKUJI = [
+  {rank:"大大吉", w:1, items:[
+    {t:"おめでとうございます。これは、めったに出ない特別な一枚です。", audio:""},
+    {t:"あなたは今、運を持っています。使い切ってください。", audio:""}]},
+  {rank:"大吉", w:2, items:[
+    {t:"今日のあなたは、主役です。堂々と行きましょう。", audio:""},
+    {t:"いいことが、向こうから拍手しながらやって来ます。", audio:""},
+    {t:"迷っていたことは、やってよし。私が許可します。", audio:""}]},
+  {rank:"ひらめき吉", w:2, items:[
+    {t:"ぱっと浮かんだことが正解です。メモしておいて。", audio:""},
+    {t:"シャワーの最中に、いい考えが降りてきますよ。", audio:""}]},
+  {rank:"中吉", w:3, items:[
+    {t:"一歩目さえ踏み出せば、二歩目は声が背中を押します。", audio:""},
+    {t:"小さな挑戦が、あとで大きな拍手に変わります。", audio:""},
+    {t:"今日は、誰かの一言があなたを救います。そしてあなたも、誰かを。", audio:""}]},
+  {rank:"ご縁吉", w:2, items:[
+    {t:"今日すれ違う人の中に、また会う人がいます。笑顔でどうぞ。", audio:""},
+    {t:"ありがとうと言ったぶんだけ、ご縁が増えます。", audio:""}]},
+  {rank:"小吉", w:3, items:[
+    {t:"深呼吸をひとつ。それだけで、今日は半分うまくいきます。", audio:""},
+    {t:"お茶がおいしい日は、運もおいしい日です。", audio:""},
+    {t:"お気に入りの商品が、コンビニに最後の一個で残っています。", audio:""}]},
+  {rank:"ごほうび吉", w:2, items:[
+    {t:"今日は、なにか甘いものを食べてよろしい。", audio:""},
+    {t:"がんばっているあなたに、ごほうびの時間です。ご自由にどうぞ。", audio:""}]},
+  {rank:"吉", w:3, items:[
+    {t:"いつも通りで大丈夫。いつも通りが、一番強いんです。", audio:""},
+    {t:"今日の天気は、あなたの気分しだい。いい日にしましょう。", audio:""},
+    {t:"ちょっと遠回りして帰ると、いいことがあります。", audio:""}]},
+  {rank:"舞台吉", w:2, items:[
+    {t:"人生は舞台。今日のあなたの登場シーンは、なかなかの出来です。", audio:""},
+    {t:"拍手は、あとからついてきます。まずは、一歩前へ。", audio:""}]},
+  {rank:"末吉", w:2, items:[
+    {t:"いまは仕込みの時間。幕が上がるのは、これからです。", audio:""},
+    {t:"あとになって効いてくる運です。じわじわ来ますよ。", audio:""}]},
+  {rank:"ひとやすみ吉", w:2, items:[
+    {t:"今日は、無理しない日。ゆっくりしても、誰も怒りません。", audio:""},
+    {t:"温かい飲み物を、ゆっくり。それが今日の最優先事項です。", audio:""}]},
+  {rank:"凶", w:1, items:[
+    {t:"凶が出ました。大丈夫、ここから先は上がるだけです。", audio:""},
+    {t:"傘を持っていきましょう。それだけで、凶は避けられます。", audio:""}]}
+];
+/* ====== 以下は動作部分 ====== */
+const $ = id => document.getElementById(id);
+const wave = $("wave");
+let usingFallback = false, current = null;
+
+function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function speak(text, audio){
+  stopSpeak();
+  const end = () => wave.classList.remove("on");
+  wave.classList.add("on");
+  if(audio){
+    const a = new Audio(audio);
+    a.onended = end; a.onerror = end;
+    a.play().catch(end);
+    usingFallback = false;
+  } else {
+    usingFallback = true;
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP"; u.rate = .95; u.pitch = 1;
+      u.onend = end; u.onerror = end;
+      speechSynthesis.speak(u);
+    }catch(e){ end(); }
+  }
+  $("note").textContent = usingFallback ? "※いまは仮の読み上げ音声です。本番では本人の声に差し替わります。" : "";
+}
+
+/* タブ */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  ["omikuji","train","shows"].forEach(id => $(id).hidden = id !== b.dataset.t);
+  stopSpeak(); wave.classList.remove("on");
+}));
+
+/* おみくじ */
+function pickRank(){
+  const total = OMIKUJI.reduce((s,r) => s + r.w, 0);
+  let n = Math.random() * total;
+  for(let k = 0; k < OMIKUJI.length; k++){ if((n -= OMIKUJI[k].w) < 0) return k; }
+  return 0;
+}
+let seen = new Set();
+try{ seen = new Set(JSON.parse(localStorage.getItem("voicecard-seen2") || "[]")); }catch(e){}
+function rankSet(){ return new Set([...seen].map(k => k.split("-")[0])); }
+function updateCount(){
+  const n = rankSet().size;
+  $("count").textContent = n ? `集めた運勢:${n} / ${OMIKUJI.length}` : "";
+  renderComplete();
+}
+/* 1日3回まで(端末ごと・日付が変わるとリセット) */
+const MAX_DRAWS = 3;
+const d0 = new Date();
+const todayKey = `${d0.getFullYear()}-${d0.getMonth()+1}-${d0.getDate()}`;
+let state = {d:todayKey, n:0, last:null};
+try{ const s = JSON.parse(localStorage.getItem("voicecard-state") || "null"); if(s && s.d === todayKey) state = s; }catch(e){}
+function save(){ try{ localStorage.setItem("voicecard-state", JSON.stringify(state)); }catch(e){} }
+function showSlip(ri, ii, animate){
+  const r = OMIKUJI[ri], it = r.items[ii];
+  current = {rank:r.rank, text:it.t, audio:it.audio};
+  const size = r.rank.length <= 3 ? "3rem" : r.rank.length <= 5 ? "2.3rem" : "1.9rem";
+  $("slipBox").innerHTML = `<div class="slip${animate ? " drop" : ""}"><span class="rank" style="font-size:${size}">${r.rank}</span><p>${it.t}</p></div>`;
+  $("again").hidden = false;
+}
+function updateDraw(){
+  const left = MAX_DRAWS - state.n;
+  $("draw").disabled = left <= 0;
+  $("draw").textContent = state.n ? "ひきなおす" : "声でひく";
+  $("left").textContent = left > 0 ? `今日はあと${left}回ひけます` : "今日はここまで。また明日、ひきにきてください。";
+}
+$("draw").addEventListener("click", () => {
+  if(state.n >= MAX_DRAWS) return;
+  const ri = pickRank();
+  const ii = Math.floor(Math.random() * OMIKUJI[ri].items.length);
+  state.n++; state.last = [ri, ii]; save();
+  seen.add(ri + "-" + ii);
+  try{ localStorage.setItem("voicecard-seen2", JSON.stringify([...seen])); }catch(e){}
+  showSlip(ri, ii, true);
+  updateCount(); updateDraw();
+  speak(`${current.rank}。${current.text}`, current.audio);
+});
+if(state.last && OMIKUJI[state.last[0]] && OMIKUJI[state.last[0]].items[state.last[1]]) showSlip(state.last[0], state.last[1], false);
+updateDraw();
+$("replay").addEventListener("click", () => current && speak(`${current.rank}。${current.text}`, current.audio));
+function postText(text){
+  const url = CONFIG.shareUrl || location.href.split("#")[0];
+  const tags = CONFIG.hashtags.map(t => "#" + t).join(" ");
+  const t = text + (tags ? " " + tags : "");
+  if(navigator.share){ navigator.share({title:"声のガチャ", text:t, url}).catch(()=>{}); }
+  else{ window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(url), "_blank", "noopener"); }
+}
+async function makeImage(){
+  try{ await document.fonts.load('64px "Zen Antique"'); }catch(e){}
+  const W = 720, H = 960, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#4A1744"); g.addColorStop(1, "#2E0F2B");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#FBF4E6"; x.fillRect(110, 80, 500, 740);
+  const chars = [...current.rank], fs = chars.length <= 3 ? 110 : chars.length <= 5 ? 84 : 68;
+  x.fillStyle = "#B3261E"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = `${fs}px "Zen Antique","Yu Mincho",serif`;
+  chars.forEach((ch, i) => x.fillText(ch, W / 2, 150 + fs * .55 + i * fs * 1.05));
+  x.fillStyle = "#1D1A2F"; x.textAlign = "left"; x.textBaseline = "alphabetic";
+  x.font = '30px "Zen Kaku Gothic New","Yu Gothic",sans-serif';
+  let line = "", y = 150 + chars.length * fs * 1.05 + 70;
+  for(const ch of current.text){ if(x.measureText(line + ch).width > 420){ x.fillText(line, 150, y); y += 44; line = ch; } else line += ch; }
+  x.fillText(line, 150, y);
+  x.fillStyle = "#F6EEF4"; x.textAlign = "center"; x.font = '28px "Zen Kaku Gothic New",sans-serif';
+  x.fillText(`声のおみくじ　${CONFIG.name}`, W / 2, 890);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), "image/png"));
+}
+$("share").addEventListener("click", async () => {
+  const text = current ? `声のおみくじで「${current.rank}」が出ました!` : "声のおみくじ、引いてみて!";
+  if(current){
+    try{
+      const file = new File([await makeImage()], "omikuji.png", {type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        const url = CONFIG.shareUrl || location.href.split("#")[0];
+        const tags = CONFIG.hashtags.map(t => "#" + t).join(" ");
+        await navigator.share({files:[file], text:text + (tags ? " " + tags : ""), url}); return;
+      }
+    }catch(e){ if(e && e.name === "AbortError") return; }
+  }
+  postText(text);
+});
+$("saveImg").addEventListener("click", async () => {
+  if(!current) return;
+  try{ const a = document.createElement("a"); a.href = URL.createObjectURL(await makeImage()); a.download = "omikuji.png"; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
+});
+
+/* 出演情報 */
+$("showList").innerHTML = CONFIG.shows.map(s =>
+  `<div class="show"><b>${s.title}</b><span>${s.date}　${s.place}</span>${s.url ? `<br><a href="${s.url}" target="_blank" rel="noopener">詳細・チケット</a>` : ""}</div>`
+).join("");
+
+/* ===== 役者の稽古 ===== */
+const orb = $("orb"); let bTimer = null;
+function orbSet(scale, sec){ orb.style.transitionDuration = sec + "s"; orb.style.transform = "scale(" + scale + ")"; }
+$("bStart").addEventListener("click", () => {
+  if(bTimer){ clearTimeout(bTimer); bTimer = null; orbSet(.5, .5); $("bText").textContent = "4秒吸って、8秒吐きます。"; $("bStart").textContent = "はじめる"; return; }
+  $("bStart").textContent = "やめる";
+  let round = 0, inhale = true;
+  orbSet(.5, 0); void orb.offsetWidth;
+  (function step(){
+    if(round >= 3){ $("bText").textContent = "おつかれさまでした。"; orbSet(.5, 1); bTimer = null; $("bStart").textContent = "もう一度"; return; }
+    const sec = inhale ? 4 : 8;
+    $("bText").textContent = `${round + 1}回目:${inhale ? "吸って" : "吐いて"}(${sec}秒)`;
+    orbSet(inhale ? 1 : .5, sec);
+    bTimer = setTimeout(() => { if(!inhale) round++; inhale = !inhale; step(); }, sec * 1000);
+  })();
+});
+
+const KANA = [["あ行","あえいうえおあお"],["か行","かけきくけこかこ"],["さ行","させしすせそさそ"],["た行","たてちつてとたと"],["な行","なねにぬねのなの"],["は行","はへひふへほはほ"],["ま行","まめみむめもまも"],["や行","やえいゆえよやよ"],["ら行","られりるれろらろ"],["わ行","わえいうえをわを"],["ん","ん　ん　ん　ん"]];
+function kanaCount(){ $("kanaDone").textContent = `${document.querySelectorAll(".kana.done").length} / ${KANA.length} 行`; }
+KANA.forEach(([n, p]) => {
+  const b = document.createElement("button");
+  b.className = "kana"; b.innerHTML = `<small>${n}</small>${p}`;
+  b.addEventListener("click", () => { b.classList.toggle("done"); kanaCount(); });
+  $("kana").appendChild(b);
+});
+kanaCount();
+
+const TWISTERS = ["親亀の背中に子亀を乗せて、子亀の背中に孫亀乗せて、親亀こけたら皆こけた","歌うたいが歌うたいに来て歌うたえと言うが、歌うたいくらい歌うたえるなら歌うたうが","青パジャマ黄パジャマ茶パジャマ","除雪車除雪作業中","武具馬具三武具馬具、合わせて武具馬具六武具馬具","瓜売りが瓜売りに来て瓜売れず売り売り帰る瓜売りの声","すもももももももものうち","老若男女、老若男女、ろうにゃくなんにょ","庭には二羽、裏庭には二羽、鶏がいる","貴社の記者が汽車で帰社した","生麦生米生卵","隣の客はよく柿食う客だ","東京特許許可局","赤巻紙青巻紙黄巻紙","バスガス爆発","新人歌手新春シャンソンショー","竹垣に竹立てかけた","坊主が屏風に上手に坊主の絵を描いた","蛙ぴょこぴょこ三ぴょこぴょこ、合わせてぴょこぴょこ六ぴょこぴょこ","この釘は引き抜きにくい釘だ","お綾や母親にお謝りなさいと言うや、お綾や母親にお詫びを言った","魔術師手術中"];
+const LONGS = [
+  {t:"外郎売(冒頭)", x:"拙者親方と申すは、お立ち会いの中に、ご存知のお方もござりましょうが、お江戸を発って二十里上方、相州小田原一色町をお過ぎなされて、青物町を登りへおいでなさるれば、欄干橋虎屋藤右衛門、只今は剃髪いたして、円斎と名乗りまする。"},
+  {t:"寿限無", x:"寿限無、寿限無、五劫のすりきれ、海砂利水魚の、水行末、雲来末、風来末、食う寝る処に住む処、やぶらこうじのぶらこうじ、パイポパイポ、パイポのシューリンガン、シューリンガンのグーリンダイ、グーリンダイのポンポコピーのポンポコナーの、長久命の長助。"},
+  {t:"走れメロス(冒頭)", x:"メロスは激怒した。必ず、かの邪智暴虐の王を除かなければならぬと決意した。メロスには政治がわからぬ。メロスは、村の牧人である。笛を吹き、羊と遊んで暮して来た。けれども邪悪に対しては、人一倍に敏感であった。"},
+  {t:"雨ニモマケズ(冒頭)", x:"雨ニモマケズ、風ニモマケズ、雪ニモ夏ノ暑サニモマケヌ、丈夫ナカラダヲモチ、慾ハナク、決シテ瞋ラズ、イツモシズカニワラッテヰル。一日ニ玄米四合ト、味噌ト少シノ野菜ヲタベ。"}
+];
+function addRec(box){
+  const b = document.createElement("button"); b.className = "sub-btn"; b.textContent = "録って聴く";
+  const au = document.createElement("audio"); au.controls = true; au.hidden = true;
+  let mr = null, chunks = [];
+  b.addEventListener("click", async () => {
+    if(mr && mr.state === "recording"){ mr.stop(); return; }
+    try{
+      const st = await navigator.mediaDevices.getUserMedia({audio:true});
+      mr = new MediaRecorder(st); chunks = [];
+      mr.ondataavailable = e => chunks.push(e.data);
+      mr.onstop = () => { st.getTracks().forEach(t => t.stop()); au.src = URL.createObjectURL(new Blob(chunks, {type:mr.mimeType})); au.hidden = false; au.play().catch(()=>{}); b.textContent = "録り直す"; };
+      mr.start(); b.textContent = "止める";
+    }catch(e){ b.textContent = "この環境では録音できません"; b.disabled = true; }
+  });
+  box.append(b, au);
+}
+const dayNo = Math.floor(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()) / 86400000);
+const SITS = ["戦隊ヒーローの名乗りのように","天気予報のお姉さん風に","寿司屋の大将風に","関西のおばちゃん風に","魔王の登場シーンのように","熱血体育教師風に","深夜ラジオのDJ風に","演歌歌手風にこぶしを効かせて","泣きそうな声で","怒りをこらえながら","愛の告白のように","腹から声を出して堂々と","赤ちゃんをあやすように","ミュージカル調で","外国人観光客に説明するつもりで","ホラー映画の語り手のように","グルメ番組のリポーター風に","不動産屋で物件を紹介するように","カーナビの音声のように","時代劇の悪代官風に","映画の予告編のナレーション風に","スクワットしながら","猪木風に","片足立ちで","歯ブラシをくわえたまま","鼻をつまんで","スポーツ実況アナウンサー風に","時代劇の殿様風に","ささやき声で","関西弁で","泣きながら(演技で)"];
+function card(parent, title, text, cond){
+  const c = document.createElement("div"); c.className = "card";
+  if(title){ const b = document.createElement("b"); b.textContent = title; c.appendChild(b); }
+  const p = document.createElement("p"); p.textContent = text; c.appendChild(p);
+  if(cond){
+    let cur = cond;
+    const q = document.createElement("p"); q.className = "cond"; q.textContent = "条件:" + cur; c.appendChild(q);
+    const row = document.createElement("div"); row.className = "btns";
+    const re = document.createElement("button"); re.className = "sub-btn"; re.textContent = "別の条件";
+    re.addEventListener("click", () => { cur = CONDS[Math.floor(Math.random() * CONDS.length)]; q.textContent = "条件:" + cur; });
+    const sh = document.createElement("button"); sh.className = "sub-btn"; sh.textContent = "シェア";
+    sh.addEventListener("click", () => postText(`今日の稽古「${text}」×「${cur}」やってみた!`));
+    row.append(re, sh); c.appendChild(row);
+  }
+  addRec(c); parent.appendChild(c);
+}
+let gCur = null;
+$("gGo").addEventListener("click", () => {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  gCur = {tw: pick(TWISTERS), sit: pick(SITS)};
+  const out = $("gOut"); out.replaceChildren();
+  const c = document.createElement("div"); c.className = "card";
+  const q = document.createElement("p"); q.className = "cond"; q.textContent = "シチュエーション:" + gCur.sit; c.appendChild(q);
+  const p = document.createElement("p"); p.textContent = gCur.tw; c.appendChild(p);
+  const sh = document.createElement("button"); sh.className = "sub-btn"; sh.style.marginRight = "8px"; sh.textContent = "稽古したよ、とシェア";
+  sh.addEventListener("click", () => postText(`【声の稽古】${gCur.sit}、「${gCur.tw}」を言ってみた!`));
+  c.appendChild(sh); addRec(c); out.appendChild(c);
+  $("gGo").textContent = "もう一度まわす";
+});
+const L = LONGS[dayNo % LONGS.length]; card($("longs"), L.t, L.x);
+
+/* ===== コンプ特典(先着) ===== */
+let cview = null, claimState = null;
+try{ claimState = JSON.parse(localStorage.getItem("voicecard-claim") || "null"); }catch(e){}
+function deviceId(){
+  let id = null;
+  try{ id = localStorage.getItem("voicecard-id"); if(!id){ id = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); localStorage.setItem("voicecard-id", id); } }catch(e){ id = id || "mem-" + Math.random().toString(36).slice(2); }
+  return id;
+}
+function el(tag, text, cls){ const e = document.createElement(tag); if(text) e.textContent = text; if(cls) e.className = cls; return e; }
+function renderComplete(){
+  const box = $("complete");
+  if(rankSet().size < OMIKUJI.length){ box.hidden = true; return; }
+  box.hidden = false; box.replaceChildren();
+  const v = cview || claimState;
+  if(v && v.slot){
+    const rw = CONFIG.slots["ABCDE".indexOf(v.slot)] || {label:"", text:"", audio:""};
+    box.append(el("b", `第${v.no}号コンプリーター${v.demo ? "(デモ表示)" : ""}`), el("p", `特典:${rw.label}`));
+    const play = el("button", "特典ボイスを聴く", "sub-btn"); play.addEventListener("click", () => speak(rw.text, rw.audio)); box.append(play);
+    box.append(el("p", `確認コード:${v.code}`, "hint2"));
+    if(CONFIG.claimNote) box.append(el("p", CONFIG.claimNote, "hint2"));
+  } else if(v && v.soldout){
+    box.append(el("b", "全種類コンプリート!"), el("p", "先着の枠は埋まりました。でも、全部集めたあなたに拍手を。"));
+  } else {
+    box.append(el("b", "全種類コンプリート!"), el("p", `先着${CONFIG.slots.length}名だけの特典があります。`));
+    if(v && v.error) box.append(el("p", "通信できませんでした。もう一度お試しください。", "hint2"));
+    const b = el("button", "特典を受け取る", "go"); b.addEventListener("click", claim); box.append(b);
+  }
+}
+async function claim(){
+  let res;
+  try{
+    if(!CONFIG.api){ res = {status:"ok", slot:"A", no:1, code:"DEMO", demo:true}; }
+    else{ const r = await fetch(CONFIG.api, {method:"POST", body:JSON.stringify({action:"claim", id:deviceId()})}); res = await r.json(); }
+  }catch(e){ res = {status:"error"}; }
+  if(res.status === "ok" || res.status === "already"){
+    claimState = {slot:res.slot, no:res.no, code:res.code, demo:!!res.demo};
+    if(!res.demo){ try{ localStorage.setItem("voicecard-claim", JSON.stringify(claimState)); }catch(e){} }
+    cview = null;
+  } else if(res.status === "soldout"){ cview = {soldout:true}; }
+  else{ cview = {error:true}; }
+  renderComplete();
+}
+if(CONFIG.allowTest && location.hash === "#test"){ OMIKUJI.forEach((r, i) => seen.add(i + "-0")); }
+updateCount();
+
+$("who").textContent = `${CONFIG.title}　${CONFIG.name}`;
+</script>
+</body>
+</html>
